@@ -22,7 +22,7 @@ todos:
     status: completed
   - id: run-report
     content: Выполнить живой прогон, вручную проверить вердикты и описать результаты в README
-    status: pending
+    status: completed
 isProject: false
 ---
 

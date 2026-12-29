@@ -1,7 +1,7 @@
 [project]
 name = "chestniy-znak-cli"
 version = "0.1.0"
-description = "Add your description here"
+description = "CLI-ассистент сервиса «Лад»: ответы по базе знаний и анализ настроения"
 readme = "README.md"
 requires-python = ">=3.11"
 dependencies = [
