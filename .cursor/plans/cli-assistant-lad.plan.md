@@ -4,7 +4,7 @@ overview: "CLI-ассистент по сервису «Лад» на модул
 todos:
   - id: setup
     content: Настроить uv-зависимости (openai, pydantic, python-dotenv, pytest), uv.lock, .env.example и .gitignore
-    status: in_progress
+    status: completed
   - id: knowledge
     content: Реализовать загрузку базы знаний, фильтрацию по метаданным и поиск по словам
     status: pending
