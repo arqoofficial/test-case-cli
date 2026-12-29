@@ -13,7 +13,7 @@ todos:
     status: completed
   - id: assistant
     content: Реализовать сессию, маршруты, sentiment и CLI с командами
-    status: pending
+    status: completed
   - id: tests
     content: Написать тесты без сети и добиться их прохождения
     status: pending

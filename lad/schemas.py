@@ -1,8 +1,8 @@
 """Схемы structured output для ответов модели."""
 
-from typing import Literal
+from typing import Literal, Self
 
-from pydantic import BaseModel, Field
+from pydantic import BaseModel, Field, model_validator
 
 SentimentLabel = Literal["positive", "negative", "neutral", "mixed"]
 
@@ -15,6 +15,15 @@ class RouteDecision(BaseModel):
     clarify_question: str | None = Field(
         description="Уточняющий вопрос пользователю, только для route=clarify, иначе null"
     )
+
+    @model_validator(mode="after")
+    def _check_route_fields(self) -> Self:
+        # JSON Schema такую связь полей не выражает; при нарушении LLMClient повторит запрос.
+        if self.route == "clarify" and not (self.clarify_question or "").strip():
+            raise ValueError("для clarify нужен clarify_question")
+        if self.route == "knowledge" and not self.standalone_question.strip():
+            raise ValueError("для knowledge нужен standalone_question")
+        return self
 
 
 class ChatAnswer(BaseModel):

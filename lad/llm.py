@@ -24,6 +24,10 @@ class LLMError(Exception):
     """Модель не дала пригодного ответа. Текст можно показывать пользователю."""
 
 
+class InvalidResponseError(LLMError):
+    """Ответ пустой или не по схеме. У части моделей это случайный сбой, его повторяем."""
+
+
 @dataclass
 class CallStats:
     """Вызовы и токены одного хода, включая повторы."""
@@ -75,6 +79,10 @@ class LLMClient:
             stats.llm_calls += 1
             try:
                 return self._request(messages, schema, stats)
+            except InvalidResponseError:
+                # Сервис доступен, поэтому повторяем сразу, без паузы.
+                if attempt == MAX_RETRIES:
+                    raise
             except RETRYABLE as error:
                 stats.usage_complete = False
                 if attempt == MAX_RETRIES:
@@ -107,7 +115,7 @@ class LLMClient:
             raise LLMError(f"Модель не завершила ответ: {reason}.") from error
         except ValidationError as error:
             stats.usage_complete = False
-            raise LLMError(
+            raise InvalidResponseError(
                 f"Ответ модели {self.model} не соответствует схеме. "
                 "Возможно, она не поддерживает structured output (json_schema)."
             ) from error
@@ -123,12 +131,12 @@ class LLMClient:
 
         stats.add_usage(completion.usage)
         if not completion.choices:
-            raise LLMError("Сервис вернул пустой ответ.")
+            raise InvalidResponseError("Сервис вернул пустой ответ.")
         message = completion.choices[0].message
         if message.refusal:
             raise LLMError(f"Модель отказалась отвечать: {message.refusal}")
         if message.parsed is None:
-            raise LLMError("Сервис вернул пустой ответ.")
+            raise InvalidResponseError("Сервис вернул пустой ответ.")
         return message.parsed
 
 
