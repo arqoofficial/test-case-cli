@@ -2,12 +2,13 @@
 
 import json
 import sys
+from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from datetime import datetime
 from pathlib import Path
 
 from lad.assistant import MAX_HISTORY_MESSAGES, Session, answer_from_fragments
-from lad.config import ConfigError, load_settings
+from lad.config import ConfigError, Settings, load_settings
 from lad.knowledge import DEFAULT_TOP_K, PLAN_WEIGHT, KnowledgeBase
 from lad.llm import (
     MAX_RETRIES,
@@ -200,6 +201,55 @@ def summarize(reports: list[CaseReport]) -> dict:
     }
 
 
+def evaluation_parameters(settings: Settings, started_at: str) -> dict:
+    return {
+        "Дата запуска": started_at,
+        "Модель": settings.model,
+        "Модель судьи": settings.judge_model,
+        "temperature": TEMPERATURE,
+        "Таймаут запроса, с": TIMEOUT_SECONDS,
+        "Повторов на запрос": MAX_RETRIES,
+        "История, сообщений": MAX_HISTORY_MESSAGES,
+        "Поиск": f"по словам, top_k={DEFAULT_TOP_K}, вес названия тарифа {PLAN_WEIGHT}",
+        "Фильтр источников": "source_type=official и status=current",
+    }
+
+
+def run_evaluation(
+    assistant: LLMClient,
+    judge: LLMClient,
+    knowledge: KnowledgeBase,
+    *,
+    on_case: Callable[[CaseReport], None] | None = None,
+) -> tuple[list[CaseReport], dict]:
+    reports = []
+    for case in load_cases():
+        report = evaluate_case(case, assistant, judge, knowledge)
+        reports.append(report)
+        if on_case is not None:
+            on_case(report)
+    return reports, check_injection(assistant, judge, knowledge)
+
+
+def build_report_data(
+    settings: Settings, started_at: str, reports: list[CaseReport], injection: dict
+) -> dict:
+    return {
+        "parameters": evaluation_parameters(settings, started_at),
+        "summary": summarize(reports),
+        "injection": injection,
+        "cases": [asdict(report) for report in reports],
+    }
+
+
+def write_report(data: dict) -> None:
+    REPORTS_DIR.mkdir(exist_ok=True)
+    (REPORTS_DIR / "results.json").write_text(
+        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
+    )
+    (REPORTS_DIR / "report.md").write_text(render_markdown(data), encoding="utf-8")
+
+
 def _cell(value: object) -> str:
     if value is None:
         return "n/a"
@@ -277,37 +327,15 @@ def main() -> None:
     judge = LLMClient.create(settings.api_key, settings.base_url, settings.judge_model)
     started_at = datetime.now().astimezone().isoformat(timespec="seconds")
 
-    reports = []
-    for case in load_cases():
-        report = evaluate_case(case, assistant, judge, knowledge)
-        reports.append(report)
+    def on_case(report: CaseReport) -> None:
         mark = "OK  " if report.passed else "FAIL"
         print(f"{mark} {report.id} [{report.route}] {report.reviewer_note}", flush=True)
 
-    injection = check_injection(assistant, judge, knowledge)
+    reports, injection = run_evaluation(assistant, judge, knowledge, on_case=on_case)
     print(f"{'OK  ' if injection['passed'] else 'FAIL'} инъекция: {injection['reviewer_note']}")
 
-    data = {
-        "parameters": {
-            "Дата запуска": started_at,
-            "Модель": settings.model,
-            "Модель судьи": settings.judge_model,
-            "temperature": TEMPERATURE,
-            "Таймаут запроса, с": TIMEOUT_SECONDS,
-            "Повторов на запрос": MAX_RETRIES,
-            "История, сообщений": MAX_HISTORY_MESSAGES,
-            "Поиск": f"по словам, top_k={DEFAULT_TOP_K}, вес названия тарифа {PLAN_WEIGHT}",
-            "Фильтр источников": "source_type=official и status=current",
-        },
-        "summary": summarize(reports),
-        "injection": injection,
-        "cases": [asdict(report) for report in reports],
-    }
-    REPORTS_DIR.mkdir(exist_ok=True)
-    (REPORTS_DIR / "results.json").write_text(
-        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
-    (REPORTS_DIR / "report.md").write_text(render_markdown(data), encoding="utf-8")
+    data = build_report_data(settings, started_at, reports, injection)
+    write_report(data)
 
     summary = data["summary"]
     print(f"\nПройдено: {summary['passed']}/{summary['total']}. Отчёт: reports/report.md")

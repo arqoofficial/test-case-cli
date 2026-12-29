@@ -13,6 +13,8 @@ cp .env.example .env   # заполните OPENAI_API_KEY, OPENAI_BASE_URL и L
 uv run main.py         # чат
 uv run eval.py         # 10 сценариев, проверка инъекции и отчёт в reports/
 uv run pytest          # тесты без сети и ключа
+uv sync --extra notebook
+uv run --extra notebook jupyter lab notebook.ipynb   # чат и eval с таблицами
 ```
 
 `.env` подхватывается автоматически. Переменные, уже заданные в окружении, важнее `.env`.
@@ -69,6 +71,8 @@ flowchart TD
 |---|---|
 | `main.py` | чат в терминале |
 | `eval.py` | прогон сценариев, судья, отчёт |
+| `notebook.ipynb` | чат и eval в Jupyter с таблицами |
+| `lad/notebook.py` | таблицы, виджет чата и запуск eval из ноутбука |
 | `lad/assistant.py` | сессия, маршруты, промпты |
 | `lad/knowledge.py` | загрузка базы знаний и поиск |
 | `lad/llm.py` | запросы к модели, повторы, учёт вызовов и токенов |
