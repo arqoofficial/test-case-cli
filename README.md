@@ -22,6 +22,37 @@ uv run pytest          # тесты без сети и ключа
 
 ## Как это работает
 
+```mermaid
+flowchart TD
+    userInput["Ввод пользователя"] --> isCommand{"Команда?"}
+    isCommand -->|"/exit"| finish["Выход"]
+    isCommand -->|"/switch_mode, /help"| command["Код: смена режима или справка"]
+    isCommand -->|"нет"| mode{"Режим"}
+
+    mode -->|"sentiment"| sentiment["LLM: метка настроения"]
+    mode -->|"auto"| router["LLM: маршрут и вопрос, понятный без истории"]
+
+    router -->|"chat"| chat["LLM: ответ с учётом истории"]
+    router -->|"clarify"| clarify["Уточняющий вопрос от роутера"]
+    router -->|"knowledge"| search["Код: поиск по словам, до 3 фрагментов"]
+
+    search --> generate["LLM: ответ и ID источников"]
+    generate --> check{"Код: есть допустимые источники?"}
+    check -->|"да или сведений нет"| output["Ответ, источники, метрики"]
+    check -->|"нет, первый раз"| generate
+    check -->|"нет, повторно"| failure["status: error"]
+
+    command --> output
+    sentiment --> output
+    chat --> output
+    clarify --> output
+    failure --> output
+    output -->|"следующий ввод"| userInput
+```
+
+Если запрос к модели не удался после повторов, ход на любом шаге с LLM тоже завершается со
+`status: error`, и чат ждёт следующий ввод.
+
 1. **Маршрут.** В режиме `auto` модель выбирает `chat`, `knowledge` или `clarify` и переписывает
    вопрос так, чтобы он был понятен без истории: «А сколько за год?» становится вопросом про Team.
 2. **Поиск.** Для `knowledge` код ищет по словам переписанного вопроса и берёт до 3 фрагментов.
@@ -66,8 +97,8 @@ uv run pytest          # тесты без сети и ключа
 ## Оценка
 
 Прогон 29.12.2026, модель `gpt-oss-20b`, судья `deepseek-v4-flash-0731`, `temperature=0`.
-Полная таблица и параметры: [reports/report.md](reports/report.md), данные:
-[reports/results.json](reports/results.json).
+Полная таблица и параметры: [reports/report_example.md](reports/report_example.md), данные:
+[reports/results_example.json](reports/results_example.json).
 
 | Метрика | Результат |
 |---|---|
