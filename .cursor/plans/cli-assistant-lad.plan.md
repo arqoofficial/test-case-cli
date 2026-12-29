@@ -10,7 +10,7 @@ todos:
     status: completed
   - id: llm
     content: Реализовать LLM-обёртку со structured output, повторами и учётом вызовов и токенов
-    status: pending
+    status: completed
   - id: assistant
     content: Реализовать сессию, маршруты, sentiment и CLI с командами
     status: pending
