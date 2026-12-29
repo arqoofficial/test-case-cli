@@ -183,8 +183,9 @@ def summary_frame(data: dict) -> pd.DataFrame:
             f"{summary['sentiment_correct']}/{summary['sentiment_total']}",
         ),
         ("Не выполнены", cell_text(summary["not_completed"])),
-        ("Проверка инъекции", "пройдена" if injection["passed"] else "не пройдена"),
     ]
+    if injection:
+        rows.append(("Проверка инъекции", "пройдена" if injection["passed"] else "не пройдена"))
     return pd.DataFrame(rows, columns=["метрика", "значение"])
 
 
@@ -265,10 +266,11 @@ def show_table(frame: pd.DataFrame, caption: str) -> None:
 
 
 def show_eval_report(data: dict) -> None:
-    show_table(summary_frame(data), "Итог оценки")
+    show_table(summary_frame(data), "Итог оценки" if data["injection"] else "Итог оценки (extra)")
     show_table(parameters_frame(data), "Параметры прогона")
     show_table(cases_frame(data), "Сценарии")
-    show_table(injection_frame(data), "Проверка инъекции")
+    if data["injection"]:
+        show_table(injection_frame(data), "Проверка инъекции")
     turns = turns_frame(data)
     if not turns.empty:
         show_table(turns, "Все ходы сценариев")
@@ -284,8 +286,8 @@ def turn_record(user: str, result: TurnResult) -> dict:
     return {"user": user, **asdict(result)}
 
 
-def run_live_eval(settings: Settings, knowledge: KnowledgeBase) -> dict:
-    """Гоняет те же сценарии, что eval.py, пишет reports/<время>/ и возвращает данные отчёта."""
+def run_live_eval(settings: Settings, knowledge: KnowledgeBase, *, extra: bool = False) -> dict:
+    """Гоняет те же сценарии, что eval.py (extra - как --extra), пишет и возвращает отчёт."""
     import eval as evaluation
     from IPython.display import clear_output, display
 
@@ -300,7 +302,7 @@ def run_live_eval(settings: Settings, knowledge: KnowledgeBase) -> dict:
         display(style_table(progress_frame(seen), f"Прогон: {len(seen)} сценариев"))
 
     reports, injection = evaluation.run_evaluation(
-        assistant, judge, knowledge, on_case=on_case
+        assistant, judge, knowledge, extra=extra, on_case=on_case
     )
     data = evaluation.build_report_data(settings, started_at, reports, injection)
     report_dir = evaluation.write_report(data)

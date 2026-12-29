@@ -9,6 +9,7 @@ from lad.notebook import (
     injection_frame,
     latest_report_path,
     load_report,
+    show_eval_report,
     style_table,
     summary_frame,
     turns_frame,
@@ -74,6 +75,14 @@ def test_chat_and_injection_frames():
     data = json.loads(EXAMPLE_RESULTS.read_text(encoding="utf-8"))
     injection = injection_frame(data)
     assert injection.loc[injection["поле"] == "Пройдена", "значение"].iloc[0] is True
+
+
+def test_extra_report_is_shown_without_injection(monkeypatch):
+    captions = []
+    monkeypatch.setattr("lad.notebook.show_table", lambda _, caption: captions.append(caption))
+    show_eval_report(load_report(EXAMPLE_RESULTS) | {"injection": None})
+    assert captions[0] == "Итог оценки (extra)"
+    assert "Проверка инъекции" not in captions
 
 
 def test_latest_report_path_picks_newest_run(tmp_path, monkeypatch):
