@@ -7,7 +7,7 @@ todos:
     status: completed
   - id: knowledge
     content: Реализовать загрузку базы знаний, фильтрацию по метаданным и поиск по словам
-    status: pending
+    status: completed
   - id: llm
     content: Реализовать LLM-обёртку со structured output, повторами и учётом вызовов и токенов
     status: pending
