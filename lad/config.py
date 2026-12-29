@@ -30,10 +30,7 @@ def load_settings(env_path: Path = ENV_PATH) -> Settings:
 
     missing = [name for name in REQUIRED if not values[name]]
     if missing:
-        raise ConfigError(
-            f"Не заданы переменные: {', '.join(missing)}. "
-            "Скопируйте .env.example в .env и заполните их."
-        )
+        raise ConfigError(f"Не заданы переменные: {', '.join(missing)}. Скопируйте .env.example в .env и заполните их.")
     return Settings(
         api_key=values["OPENAI_API_KEY"],
         base_url=values["OPENAI_BASE_URL"],

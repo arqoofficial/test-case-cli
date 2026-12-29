@@ -179,9 +179,7 @@ class Session:
 
     def _reply(self, text: str, result: TurnResult, stats: CallStats) -> None:
         dialog = [*self.history, {"role": "user", "content": text}]
-        decision = self._llm.parse(
-            [{"role": "system", "content": ROUTER_PROMPT}, *dialog], RouteDecision, stats
-        )
+        decision = self._llm.parse([{"role": "system", "content": ROUTER_PROMPT}, *dialog], RouteDecision, stats)
         result.route = decision.route
 
         if decision.route == "clarify":
@@ -192,9 +190,7 @@ class Session:
             ).answer
         else:
             question = decision.standalone_question
-            answer = answer_from_fragments(
-                self._llm, question, self._knowledge.search(question), stats
-            )
+            answer = answer_from_fragments(self._llm, question, self._knowledge.search(question), stats)
             result.answer = answer.answer
             result.sources = answer.source_ids
 

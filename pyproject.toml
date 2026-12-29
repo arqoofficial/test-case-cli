@@ -25,7 +25,20 @@ notebook = [
 
 [dependency-groups]
 dev = [
+    "black[jupyter]>=25.0",
     "jinja2>=3.1",
     "pandas>=2.2",
     "pytest>=9.2.0",
+    "ruff>=0.14",
 ]
+
+[tool.black]
+line-length = 120
+
+[tool.ruff]
+line-length = 120
+target-version = "py311"
+extend-exclude = [".cursor"]
+
+[tool.ruff.lint]
+extend-select = ["E501", "I"]

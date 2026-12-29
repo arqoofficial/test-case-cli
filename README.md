@@ -16,6 +16,8 @@ uv run main.py         # чат
 uv run eval.py         # 10 сценариев, проверка инъекции и отчёт в reports/<время>/
 uv run eval.py --extra # только дополнительные сценарии (extra), отчёт в reports/extra/<время>/
 uv run pytest          # тесты без сети и ключа
+uv run black .         # форматирование, длина строки 120
+uv run ruff check .    # линтер, длина строки 120
 uv sync --extra notebook
 uv run --extra notebook jupyter lab notebook.ipynb   # чат и eval с таблицами
 ```

@@ -36,9 +36,7 @@ def test_extra_cases_match_format_and_search_finds_their_sources(knowledge):
             assert set(case["gold_source_ids"]) <= found, case["id"]
 
 
-def test_extra_run_is_labelled_and_saved_separately(
-    service, judge, knowledge, tmp_path, monkeypatch
-):
+def test_extra_run_is_labelled_and_saved_separately(service, judge, knowledge, tmp_path, monkeypatch):
     monkeypatch.setattr(evaluation, "REPORTS_DIR", tmp_path)
     monkeypatch.setattr(evaluation, "load_cases", lambda path: [CASES["E06"] | {"id": path.name}])
     service.queue(completion({"label": "positive"}))

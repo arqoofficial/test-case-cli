@@ -30,7 +30,7 @@ SYNONYMS = {
 }
 
 ENDINGS = sorted(
-    (
+    (  # noqa: SIM905
         "иями ями ами ого его ому ему ыми ими ить ать ять еть уть "
         "ия ию ии ие ий ый ой ей ая яя ое ее ую юю ые ых их ым им ом ем "
         "ам ям ах ях ов ев ит ет ут ют ат ят а я о е у ю ы и ь й"
@@ -40,7 +40,7 @@ ENDINGS = sorted(
 )
 
 STOP_WORDS = set(
-    (
+    (  # noqa: SIM905
         "а без бы в во вы да для до его ее если есть еще же за и из или им их к как "
         "какая какие какой какое ко когда ли мне меня мой мы на не нет но о об он она "
         "они от по под при про с сколько со так также то только у уже что чтобы это "
@@ -90,10 +90,7 @@ def parse_document(raw: str, name: str) -> list[Fragment]:
         raise ValueError(f"{name}: не найден блок метаданных")
 
     header, body = match.groups()
-    meta = {
-        key.strip(): value.strip()
-        for key, _, value in (line.partition(":") for line in header.splitlines())
-    }
+    meta = {key.strip(): value.strip() for key, _, value in (line.partition(":") for line in header.splitlines())}
     missing = {"doc_id", "status", "source_type"} - meta.keys()
     if missing:
         raise ValueError(f"{name}: нет полей метаданных: {', '.join(sorted(missing))}")
@@ -133,11 +130,7 @@ class KnowledgeBase:
         if not paths:
             raise FileNotFoundError(f"В {directory} нет документов базы знаний")
         return cls(
-            [
-                fragment
-                for path in paths
-                for fragment in parse_document(path.read_text(encoding="utf-8"), path.name)
-            ]
+            [fragment for path in paths for fragment in parse_document(path.read_text(encoding="utf-8"), path.name)]
         )
 
     def get(self, fragment_id: str) -> Fragment:
@@ -150,9 +143,7 @@ class KnowledgeBase:
         plans = set(PLAN_ALIASES.values())
         scored = []
         for fragment, tokens in self._index:
-            score = sum(
-                PLAN_WEIGHT if token in plans else 1 for token in query_tokens & tokens
-            )
+            score = sum(PLAN_WEIGHT if token in plans else 1 for token in query_tokens & tokens)
             if score:
                 scored.append((score, fragment))
         # Сортировка стабильна: при равном счёте сохраняется порядок документов.

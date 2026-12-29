@@ -66,14 +66,10 @@ class LLMClient:
     @classmethod
     def create(cls, api_key: str, base_url: str, model: str) -> "LLMClient":
         # Повторы SDK отключены: иначе они не попали бы в llm_calls.
-        client = openai.OpenAI(
-            api_key=api_key, base_url=base_url, timeout=TIMEOUT_SECONDS, max_retries=0
-        )
+        client = openai.OpenAI(api_key=api_key, base_url=base_url, timeout=TIMEOUT_SECONDS, max_retries=0)
         return cls(client, model)
 
-    def parse(
-        self, messages: list[Message], schema: type[SchemaT], stats: CallStats
-    ) -> SchemaT:
+    def parse(self, messages: list[Message], schema: type[SchemaT], stats: CallStats) -> SchemaT:
         """Запрашивает ответ по схеме. Временные сбои повторяет, остальные - LLMError."""
         for attempt in range(MAX_RETRIES + 1):
             stats.llm_calls += 1
@@ -87,15 +83,12 @@ class LLMClient:
                 stats.usage_complete = False
                 if attempt == MAX_RETRIES:
                     raise LLMError(
-                        f"Сервис модели недоступен после {attempt + 1} попыток: "
-                        f"{_describe(error)}"
+                        f"Сервис модели недоступен после {attempt + 1} попыток: " f"{_describe(error)}"
                     ) from error
                 self._sleep(RETRY_DELAY_SECONDS * 2**attempt)
         raise AssertionError("недостижимо")
 
-    def _request(
-        self, messages: list[Message], schema: type[SchemaT], stats: CallStats
-    ) -> SchemaT:
+    def _request(self, messages: list[Message], schema: type[SchemaT], stats: CallStats) -> SchemaT:
         try:
             completion = self._client.chat.completions.parse(
                 model=self.model,
@@ -125,9 +118,7 @@ class LLMClient:
         except (AttributeError, TypeError) as error:
             # SDK так падает, если сервис вернул 200, но не chat completion.
             stats.usage_complete = False
-            raise LLMError(
-                "Сервис вернул ответ неизвестного формата. Проверьте OPENAI_BASE_URL."
-            ) from error
+            raise LLMError("Сервис вернул ответ неизвестного формата. Проверьте OPENAI_BASE_URL.") from error
 
         stats.add_usage(completion.usage)
         if not completion.choices:

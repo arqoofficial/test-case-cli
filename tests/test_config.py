@@ -21,9 +21,7 @@ def write_env(tmp_path, text):
 
 
 def test_env_file_is_loaded_and_judge_defaults_to_main_model(tmp_path):
-    path = write_env(
-        tmp_path, "OPENAI_API_KEY=secret\nOPENAI_BASE_URL=http://x/v1\nLLM_MODEL=main\nJUDGE_MODEL=\n"
-    )
+    path = write_env(tmp_path, "OPENAI_API_KEY=secret\nOPENAI_BASE_URL=http://x/v1\nLLM_MODEL=main\nJUDGE_MODEL=\n")
     settings = load_settings(path)
 
     assert (settings.model, settings.judge_model) == ("main", "main")

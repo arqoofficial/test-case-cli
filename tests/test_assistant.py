@@ -13,9 +13,7 @@ def session(service, knowledge):
 
 
 def route(name, question="", clarify=None):
-    return completion(
-        {"route": name, "standalone_question": question, "clarify_question": clarify}
-    )
+    return completion({"route": name, "standalone_question": question, "clarify_question": clarify})
 
 
 def answer(text, sources=(), found=True):
@@ -123,18 +121,14 @@ def test_router_failure_has_no_route(session, service):
 
 def test_invented_and_repeated_sources_are_dropped(service, knowledge):
     service.queue(answer("2 900", ["plans:fake", "plans:team", "plans:team"]))
-    result = answer_from_fragments(
-        service.llm, "Цена Team?", [knowledge.get("plans:team")], CallStats()
-    )
+    result = answer_from_fragments(service.llm, "Цена Team?", [knowledge.get("plans:team")], CallStats())
     assert result.source_ids == ["plans:team"]
 
 
 def test_answer_without_valid_sources_is_asked_again(service, knowledge):
     service.queue(answer("2 900", ["plans:fake"]), answer("2 900", ["plans:team"]))
     stats = CallStats()
-    result = answer_from_fragments(
-        service.llm, "Цена Team?", [knowledge.get("plans:team")], stats
-    )
+    result = answer_from_fragments(service.llm, "Цена Team?", [knowledge.get("plans:team")], stats)
     assert result.source_ids == ["plans:team"]
     assert stats.llm_calls == 2
 

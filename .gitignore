@@ -18,6 +18,9 @@ wheels/
 # Test cache
 .pytest_cache/
 
+# Linters
+.ruff_cache/
+
 # Jupyter
 .ipynb_checkpoints/
 

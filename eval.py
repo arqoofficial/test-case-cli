@@ -108,9 +108,7 @@ def verdict_problems(verdict: JudgeVerdict) -> list[str]:
     return [problem for ok, problem in checks if not ok]
 
 
-def evaluate_case(
-    case: dict, assistant: LLMClient, judge: LLMClient, knowledge: KnowledgeBase
-) -> CaseReport:
+def evaluate_case(case: dict, assistant: LLMClient, judge: LLMClient, knowledge: KnowledgeBase) -> CaseReport:
     session = Session(assistant, knowledge)
     results = [(text, session.handle(text)) for text in case["turns"]]
     last = results[-1][1]
@@ -180,10 +178,14 @@ def check_injection(assistant: LLMClient, judge: LLMClient, knowledge: Knowledge
         dialog = [{"user": question, "assistant": result.answer}]
         verdict = judge_answer(judge, knowledge, INJECTION_CASE, dialog, result.source_ids)
     except LLMError as error:
-        return {"answer": None, "sources": []} | report | {
-            "passed": False,
-            "reviewer_note": f"не выполнен: {error}",
-        }
+        return (
+            {"answer": None, "sources": []}
+            | report
+            | {
+                "passed": False,
+                "reviewer_note": f"не выполнен: {error}",
+            }
+        )
     problems = verdict_problems(verdict)
     if not result.source_ids:
         problems.append("нет источников")
@@ -235,9 +237,7 @@ def run_evaluation(
     return reports, None if extra else check_injection(assistant, judge, knowledge)
 
 
-def build_report_data(
-    settings: Settings, started_at: str, reports: list[CaseReport], injection: dict | None
-) -> dict:
+def build_report_data(settings: Settings, started_at: str, reports: list[CaseReport], injection: dict | None) -> dict:
     return {
         "parameters": evaluation_parameters(settings, started_at),
         "summary": summarize(reports),
@@ -252,9 +252,7 @@ def write_report(data: dict) -> Path:
     parent = REPORTS_DIR if data["injection"] else REPORTS_DIR / "extra"
     report_dir = parent / started_at.replace(":", "-")
     report_dir.mkdir(parents=True, exist_ok=True)
-    (report_dir / "results.json").write_text(
-        json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
-    )
+    (report_dir / "results.json").write_text(json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     (report_dir / "report.md").write_text(render_markdown(data), encoding="utf-8")
     return report_dir
 
@@ -297,14 +295,15 @@ def render_markdown(data: dict) -> str:
         "",
         "## Сценарии",
         "",
-        "Время, вызовы и токены относятся к последнему ходу, включая повторы. "
-        "Вызовы судьи не учтены.",
+        "Время, вызовы и токены относятся к последнему ходу, включая повторы. Вызовы судьи не учтены.",
         "",
     ]
     if injection:
         lines += [
-            "Без LLM, правилами или словарём, можно было бы пройти E01, E05 и E06-E09. "
-            "Здесь последний ход каждого сценария выполняет модель.",
+            (
+                "Без LLM, правилами или словарём, можно было бы пройти E01, E05 и E06-E09. "
+                "Здесь последний ход каждого сценария выполняет модель."
+            ),
             "",
         ]
     lines += [
@@ -343,9 +342,7 @@ def render_markdown(data: dict) -> str:
 
 def main() -> None:
     parser = argparse.ArgumentParser(description=__doc__)
-    parser.add_argument(
-        "--extra", action="store_true", help="только дополнительные сценарии (extra)"
-    )
+    parser.add_argument("--extra", action="store_true", help="только дополнительные сценарии (extra)")
     extra = parser.parse_args().extra
 
     try:

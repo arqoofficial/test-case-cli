@@ -87,10 +87,7 @@ TABLE_STYLES = [
     },
     {
         "selector": "td",
-        "props": (
-            "padding: 8px 10px; vertical-align: top; border-bottom: 1px solid #e6ebf2; "
-            "color: #1b2430;"
-        ),
+        "props": "padding: 8px 10px; vertical-align: top; border-bottom: 1px solid #e6ebf2; color: #1b2430;",
     },
     {"selector": "tbody tr:nth-child(even) td", "props": "background: #f6f8fb;"},
     {"selector": "tbody tr:hover td", "props": "background: #eaf1fb;"},
@@ -288,8 +285,9 @@ def turn_record(user: str, result: TurnResult) -> dict:
 
 def run_live_eval(settings: Settings, knowledge: KnowledgeBase, *, extra: bool = False) -> dict:
     """Гоняет те же сценарии, что eval.py (extra - как --extra), пишет и возвращает отчёт."""
-    import eval as evaluation
     from IPython.display import clear_output, display
+
+    import eval as evaluation
 
     assistant = LLMClient.create(settings.api_key, settings.base_url, settings.model)
     judge = LLMClient.create(settings.api_key, settings.base_url, settings.judge_model)
@@ -301,17 +299,13 @@ def run_live_eval(settings: Settings, knowledge: KnowledgeBase, *, extra: bool =
         clear_output(wait=True)
         display(style_table(progress_frame(seen), f"Прогон: {len(seen)} сценариев"))
 
-    reports, injection = evaluation.run_evaluation(
-        assistant, judge, knowledge, extra=extra, on_case=on_case
-    )
+    reports, injection = evaluation.run_evaluation(assistant, judge, knowledge, extra=extra, on_case=on_case)
     data = evaluation.build_report_data(settings, started_at, reports, injection)
     report_dir = evaluation.write_report(data)
     clear_output(wait=True)
     show_eval_report(data)
     rel = report_dir.relative_to(ROOT)
-    show_banner(
-        f"Отчёт сохранён в <code>{rel}/report.md</code> и <code>{rel}/results.json</code>."
-    )
+    show_banner(f"Отчёт сохранён в <code>{rel}/report.md</code> и <code>{rel}/results.json</code>.")
     return data
 
 
@@ -320,11 +314,7 @@ def _bubble(role: str, text: str, meta: str = "") -> str:
     background = "#1f3a5f" if role == "user" else "#eef3f9"
     color = "#fff" if role == "user" else "#1b2430"
     label = "Вы" if role == "user" else "Лад"
-    meta_html = (
-        f"<div style='margin-top:6px;font-size:11px;opacity:.75'>{escape(meta)}</div>"
-        if meta
-        else ""
-    )
+    meta_html = f"<div style='margin-top:6px;font-size:11px;opacity:.75'>{escape(meta)}</div>" if meta else ""
     return (
         f"<div style='display:flex;justify-content:{align};margin:8px 0'>"
         f"<div style='max-width:78%;background:{background};color:{color};"
@@ -393,9 +383,7 @@ class ChatApp:
         if not message:
             return
         if message == "/exit":
-            self.status.value = (
-                "<i>Сессия закрыта. Нажмите «Новая сессия», чтобы начать снова.</i>"
-            )
+            self.status.value = "<i>Сессия закрыта. Нажмите «Новая сессия», чтобы начать снова.</i>"
             return
 
         self.send.disabled = True
@@ -418,14 +406,10 @@ class ChatApp:
         for turn in self.turns:
             bubbles.append(_bubble("user", turn["user"]))
             bubbles.append(_bubble("assistant", turn["answer"], self._meta(turn)))
-        empty = (
-            "<div style='color:#667;padding:8px 0'>Напишите сообщение, чтобы начать диалог.</div>"
-        )
+        empty = "<div style='color:#667;padding:8px 0'>Напишите сообщение, чтобы начать диалог.</div>"
         self.transcript.value = (
             "<div style='border:1px solid #d7deea;border-radius:12px;padding:8px 12px;"
-            "max-height:420px;overflow:auto;background:#fff'>"
-            + ("".join(bubbles) or empty)
-            + "</div>"
+            "max-height:420px;overflow:auto;background:#fff'>" + ("".join(bubbles) or empty) + "</div>"
         )
         with self.table:
             self.table.clear_output()
