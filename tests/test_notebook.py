@@ -24,6 +24,7 @@ def test_cell_text_formats_missing_and_lists():
 
 def test_example_report_tables_have_assignment_columns():
     data = load_report(EXAMPLE_RESULTS)
+    data["cases"][4]["token_usage"] = None
     cases = cases_frame(data)
     assert list(cases.columns) == CASE_COLUMNS
     assert list(cases["id"]) == [f"E{number:02}" for number in range(1, 11)]
@@ -40,6 +41,8 @@ def test_example_report_tables_have_assignment_columns():
 
 def test_styled_cases_table_marks_passed_and_na():
     data = load_report(EXAMPLE_RESULTS)
+    data["cases"][0]["token_usage"] = 650
+    data["cases"][4]["token_usage"] = None  # из-за пропуска pandas мог бы показать 650.0
     html = style_table(cases_frame(data), "Сценарии").to_html()
     assert "Сценарии" in html
     assert "n/a" in html

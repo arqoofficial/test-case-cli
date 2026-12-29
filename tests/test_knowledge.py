@@ -75,6 +75,18 @@ def test_search_puts_expected_fragment_first(knowledge, query, expected):
     assert ids(knowledge.search(query))[0] == expected
 
 
+@pytest.mark.parametrize(
+    "query",
+    [
+        "Какие тарифы доступны?",
+        "Сравни тарифы Starter, Team и Business",
+        "Сравни доступные тарифы Starter, Team и Business",  # не проходит при top_k=4
+    ],
+)
+def test_search_finds_all_plans(knowledge, query):
+    assert {"plans:starter", "plans:team", "plans:business"} <= set(ids(knowledge.search(query)))
+
+
 def test_search_returns_nothing_for_unknown_topic(knowledge):
     assert knowledge.search("В какой стране находится дата-центр Лада?") == []
 

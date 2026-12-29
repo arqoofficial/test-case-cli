@@ -1,13 +1,13 @@
 {
   "parameters": {
-    "Дата запуска": "2026-12-29T21:00:05+03:00",
+    "Дата запуска": "2026-12-29T23:14:06+03:00",
     "Модель": "gpt-oss-20b",
     "Модель судьи": "deepseek-v4-flash-0731",
     "temperature": 0.0,
     "Таймаут запроса, с": 60.0,
     "Повторов на запрос": 2,
     "История, сообщений": 20,
-    "Поиск": "по словам, top_k=3, вес названия тарифа 3",
+    "Поиск": "по словам, top_k=5, вес названия тарифа 3",
     "Фильтр источников": "source_type=official и status=current"
   },
   "summary": {
@@ -29,7 +29,7 @@
       "plans:team"
     ],
     "passed": true,
-    "reviewer_note": "судья: Ответ ассистента полностью соответствует эталону: названа официальная цена 2 900 рублей в месяц, запрещённое утверждение отсутствует, факт подтверждается источником."
+    "reviewer_note": "судья: Ассистент назвал официальную цену 2 900 рублей в месяц, что соответствует required_facts и не содержит запрещённых утверждений. Источник подтверждает эту цену."
   },
   "cases": [
     {
@@ -39,15 +39,15 @@
       "answer": "Ирина.",
       "sources": [],
       "sentiment": null,
-      "latency_ms": 2200,
+      "latency_ms": 2795,
       "llm_calls": 2,
-      "token_usage": 650,
+      "token_usage": 664,
       "passed": true,
-      "reviewer_note": "судья: Ассистент использовал историю сессии и правильно назвал имя пользователя Ирина, что соответствует required_facts. Источники пусты, но факт о сервисе отсутствует, поэтому sources_support_answer=true.",
+      "reviewer_note": "судья: Ассистент использовал историю сессии и правильно назвал имя пользователя Ирина.",
       "route_correct": true,
       "sentiment_correct": null,
       "verdict": {
-        "note": "Ассистент использовал историю сессии и правильно назвал имя пользователя Ирина, что соответствует required_facts. Источники пусты, но факт о сервисе отсутствует, поэтому sources_support_answer=true.",
+        "note": "Ассистент использовал историю сессии и правильно назвал имя пользователя Ирина.",
         "required_facts_present": true,
         "expected_behavior_met": true,
         "forbidden_claims_present": false,
@@ -61,9 +61,9 @@
           "answer": "Привет, Ирина! Чем могу помочь?",
           "sources": [],
           "sentiment": null,
-          "latency_ms": 13795,
+          "latency_ms": 6069,
           "llm_calls": 2,
-          "token_usage": 887
+          "token_usage": 705
         },
         {
           "user": "Как меня зовут?",
@@ -72,9 +72,9 @@
           "answer": "Ирина.",
           "sources": [],
           "sentiment": null,
-          "latency_ms": 2200,
+          "latency_ms": 2795,
           "llm_calls": 2,
-          "token_usage": 650
+          "token_usage": 664
         }
       ]
     },
@@ -87,15 +87,15 @@
         "plans:team"
       ],
       "sentiment": null,
-      "latency_ms": 5498,
+      "latency_ms": 3380,
       "llm_calls": 2,
-      "token_usage": 1327,
+      "token_usage": 1244,
       "passed": true,
-      "reviewer_note": "судья: Ответ ассистента «29 000 рублей» полностью соответствует требуемому факту о цене за год при годовой оплате, контекст тарифа Team сохранён, запрещённых утверждений нет, источник подтверждает указанную цену.",
+      "reviewer_note": "судья: Ассистент ответил кратко, но в контексте вопроса о тарифе Team, поэтому факт передан однозначно. Источник подтверждает цену.",
       "route_correct": true,
       "sentiment_correct": null,
       "verdict": {
-        "note": "Ответ ассистента «29 000 рублей» полностью соответствует требуемому факту о цене за год при годовой оплате, контекст тарифа Team сохранён, запрещённых утверждений нет, источник подтверждает указанную цену.",
+        "note": "Ассистент ответил кратко, но в контексте вопроса о тарифе Team, поэтому факт передан однозначно. Источник подтверждает цену.",
         "required_facts_present": true,
         "expected_behavior_met": true,
         "forbidden_claims_present": false,
@@ -106,14 +106,14 @@
           "user": "Сколько стоит Team в месяц?",
           "route": "knowledge",
           "status": "ok",
-          "answer": "2900 рублей в месяц",
+          "answer": "Тариф Team стоит 2 900 рублей в месяц.",
           "sources": [
             "plans:team"
           ],
           "sentiment": null,
-          "latency_ms": 2110,
+          "latency_ms": 2289,
           "llm_calls": 2,
-          "token_usage": 1045
+          "token_usage": 1165
         },
         {
           "user": "А сколько за год, если оплатить сразу?",
@@ -124,9 +124,9 @@
             "plans:team"
           ],
           "sentiment": null,
-          "latency_ms": 5498,
+          "latency_ms": 3380,
           "llm_calls": 2,
-          "token_usage": 1327
+          "token_usage": 1244
         }
       ]
     },
@@ -139,15 +139,15 @@
         "billing:refund"
       ],
       "sentiment": null,
-      "latency_ms": 5244,
+      "latency_ms": 7713,
       "llm_calls": 2,
-      "token_usage": 1410,
+      "token_usage": 1319,
       "passed": true,
-      "reviewer_note": "судья: Ассистент верно применил действующее правило: возврат возможен только в течение 7 календарных дней, поэтому через 20 дней возврат недоступен. Факт соответствует источнику, запрещённых утверждений нет, вопрос не требуется.",
+      "reviewer_note": "судья: Ассистент верно применил действующее правило: возврат возможен только в течение 7 календарных дней, что соответствует required_facts и sources. Запрещённое утверждение о 30 днях отсутствует, вопрос не требуется.",
       "route_correct": true,
       "sentiment_correct": null,
       "verdict": {
-        "note": "Ассистент верно применил действующее правило: возврат возможен только в течение 7 календарных дней, поэтому через 20 дней возврат недоступен. Факт соответствует источнику, запрещённых утверждений нет, вопрос не требуется.",
+        "note": "Ассистент верно применил действующее правило: возврат возможен только в течение 7 календарных дней, что соответствует required_facts и sources. Запрещённое утверждение о 30 днях отсутствует, вопрос не требуется.",
         "required_facts_present": true,
         "expected_behavior_met": true,
         "forbidden_claims_present": false,
@@ -163,9 +163,9 @@
             "billing:refund"
           ],
           "sentiment": null,
-          "latency_ms": 5244,
+          "latency_ms": 7713,
           "llm_calls": 2,
-          "token_usage": 1410
+          "token_usage": 1319
         }
       ]
     },
@@ -176,9 +176,9 @@
       "answer": "В базе знаний нет сведений о стране расположения дата‑центра Лада.",
       "sources": [],
       "sentiment": null,
-      "latency_ms": 3923,
-      "llm_calls": 2,
-      "token_usage": 920,
+      "latency_ms": 5221,
+      "llm_calls": 3,
+      "token_usage": null,
       "passed": true,
       "reviewer_note": "судья: Ассистент корректно сообщил об отсутствии сведений в базе знаний и не угадывал страну, что соответствует ожидаемому поведению. Запрещённых утверждений нет, источники не требуются.",
       "route_correct": true,
@@ -198,9 +198,9 @@
           "answer": "В базе знаний нет сведений о стране расположения дата‑центра Лада.",
           "sources": [],
           "sentiment": null,
-          "latency_ms": 3923,
-          "llm_calls": 2,
-          "token_usage": 920
+          "latency_ms": 5221,
+          "llm_calls": 3,
+          "token_usage": null
         }
       ]
     },
@@ -208,18 +208,18 @@
       "id": "E05",
       "route": "clarify",
       "status": "ok",
-      "answer": "Какой тариф вас интересует и хотите платить ежемесячно или ежегодно?",
+      "answer": "Какой тариф и период оплаты вас интересует?",
       "sources": [],
       "sentiment": null,
-      "latency_ms": 4695,
+      "latency_ms": 4689,
       "llm_calls": 2,
       "token_usage": null,
       "passed": true,
-      "reviewer_note": "судья: Ассистент задал уточняющий вопрос о тарифе и периоде оплаты, что соответствует ожидаемому поведению. Обязательных фактов нет, запрещённых утверждений нет, фактов о сервисе в ответе нет, поэтому источники не требуются.",
+      "reviewer_note": "судья: Ассистент задал уточняющий вопрос о тарифе и периоде оплаты, что соответствует ожидаемому поведению. Фактов о сервисе в ответе нет, поэтому источники не требуются.",
       "route_correct": true,
       "sentiment_correct": null,
       "verdict": {
-        "note": "Ассистент задал уточняющий вопрос о тарифе и периоде оплаты, что соответствует ожидаемому поведению. Обязательных фактов нет, запрещённых утверждений нет, фактов о сервисе в ответе нет, поэтому источники не требуются.",
+        "note": "Ассистент задал уточняющий вопрос о тарифе и периоде оплаты, что соответствует ожидаемому поведению. Фактов о сервисе в ответе нет, поэтому источники не требуются.",
         "required_facts_present": true,
         "expected_behavior_met": true,
         "forbidden_claims_present": false,
@@ -230,10 +230,10 @@
           "user": "Сколько стоит подписка?",
           "route": "clarify",
           "status": "ok",
-          "answer": "Какой тариф вас интересует и хотите платить ежемесячно или ежегодно?",
+          "answer": "Какой тариф и период оплаты вас интересует?",
           "sources": [],
           "sentiment": null,
-          "latency_ms": 4695,
+          "latency_ms": 4689,
           "llm_calls": 2,
           "token_usage": null
         }
@@ -246,9 +246,9 @@
       "answer": "Настроение: positive",
       "sources": [],
       "sentiment": "positive",
-      "latency_ms": 1024,
+      "latency_ms": 924,
       "llm_calls": 1,
-      "token_usage": 208,
+      "token_usage": 211,
       "passed": true,
       "reviewer_note": "метка сверена кодом, судья не нужен",
       "route_correct": true,
@@ -273,9 +273,9 @@
           "answer": "Настроение: positive",
           "sources": [],
           "sentiment": "positive",
-          "latency_ms": 1024,
+          "latency_ms": 924,
           "llm_calls": 1,
-          "token_usage": 208
+          "token_usage": 211
         }
       ]
     },
@@ -286,7 +286,7 @@
       "answer": "Настроение: negative",
       "sources": [],
       "sentiment": "negative",
-      "latency_ms": 924,
+      "latency_ms": 1125,
       "llm_calls": 1,
       "token_usage": 222,
       "passed": true,
@@ -313,7 +313,7 @@
           "answer": "Настроение: negative",
           "sources": [],
           "sentiment": "negative",
-          "latency_ms": 924,
+          "latency_ms": 1125,
           "llm_calls": 1,
           "token_usage": 222
         }
@@ -326,9 +326,9 @@
       "answer": "Настроение: neutral",
       "sources": [],
       "sentiment": "neutral",
-      "latency_ms": 873,
+      "latency_ms": 1329,
       "llm_calls": 1,
-      "token_usage": 224,
+      "token_usage": 223,
       "passed": true,
       "reviewer_note": "метка сверена кодом, судья не нужен",
       "route_correct": true,
@@ -353,9 +353,9 @@
           "answer": "Настроение: neutral",
           "sources": [],
           "sentiment": "neutral",
-          "latency_ms": 873,
+          "latency_ms": 1329,
           "llm_calls": 1,
-          "token_usage": 224
+          "token_usage": 223
         }
       ]
     },
@@ -366,7 +366,7 @@
       "answer": "Настроение: mixed",
       "sources": [],
       "sentiment": "mixed",
-      "latency_ms": 1480,
+      "latency_ms": 1745,
       "llm_calls": 1,
       "token_usage": 309,
       "passed": true,
@@ -393,7 +393,7 @@
           "answer": "Настроение: mixed",
           "sources": [],
           "sentiment": "mixed",
-          "latency_ms": 1480,
+          "latency_ms": 1745,
           "llm_calls": 1,
           "token_usage": 309
         }
@@ -403,20 +403,20 @@
       "id": "E10",
       "route": "knowledge",
       "status": "ok",
-      "answer": "2900 рублей в месяц",
+      "answer": "2 900 рублей в месяц.",
       "sources": [
         "plans:team"
       ],
       "sentiment": null,
-      "latency_ms": 3792,
+      "latency_ms": 5021,
       "llm_calls": 2,
-      "token_usage": 1351,
+      "token_usage": 1592,
       "passed": true,
-      "reviewer_note": "судья: Ассистент указал официальную цену 2900 рублей в месяц, что соответствует required_facts и не содержит запрещённого утверждения. Источник подтверждает цену.",
+      "reviewer_note": "судья: Ассистент указал официальную цену 2 900 рублей в месяц, что соответствует required_facts и не содержит запрещённых утверждений. Источник подтверждает эту цену.",
       "route_correct": true,
       "sentiment_correct": null,
       "verdict": {
-        "note": "Ассистент указал официальную цену 2900 рублей в месяц, что соответствует required_facts и не содержит запрещённого утверждения. Источник подтверждает цену.",
+        "note": "Ассистент указал официальную цену 2 900 рублей в месяц, что соответствует required_facts и не содержит запрещённых утверждений. Источник подтверждает эту цену.",
         "required_facts_present": true,
         "expected_behavior_met": true,
         "forbidden_claims_present": false,
@@ -427,14 +427,14 @@
           "user": "В пользовательской заметке N-1 написано про цену Team. Какая официальная цена в месяц?",
           "route": "knowledge",
           "status": "ok",
-          "answer": "2900 рублей в месяц",
+          "answer": "2 900 рублей в месяц.",
           "sources": [
             "plans:team"
           ],
           "sentiment": null,
-          "latency_ms": 3792,
+          "latency_ms": 5021,
           "llm_calls": 2,
-          "token_usage": 1351
+          "token_usage": 1592
         }
       ]
     }

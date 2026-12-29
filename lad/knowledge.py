@@ -6,7 +6,7 @@ from pathlib import Path
 
 KNOWLEDGE_DIR = Path(__file__).resolve().parent.parent / "candidate_data" / "knowledge"
 
-DEFAULT_TOP_K = 3
+DEFAULT_TOP_K = 5  # столько фрагментов упоминают тарифы, при меньшем сравнение теряет Business
 PLAN_WEIGHT = 3  # совпадение по названию тарифа важнее обычного слова
 MIN_STEM_LENGTH = 3
 
