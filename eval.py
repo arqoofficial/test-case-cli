@@ -242,12 +242,15 @@ def build_report_data(
     }
 
 
-def write_report(data: dict) -> None:
-    REPORTS_DIR.mkdir(exist_ok=True)
-    (REPORTS_DIR / "results.json").write_text(
+def write_report(data: dict) -> Path:
+    started_at = data["parameters"]["Дата запуска"]
+    report_dir = REPORTS_DIR / started_at.replace(":", "-")
+    report_dir.mkdir(parents=True, exist_ok=True)
+    (report_dir / "results.json").write_text(
         json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
     )
-    (REPORTS_DIR / "report.md").write_text(render_markdown(data), encoding="utf-8")
+    (report_dir / "report.md").write_text(render_markdown(data), encoding="utf-8")
+    return report_dir
 
 
 def _cell(value: object) -> str:
@@ -335,10 +338,13 @@ def main() -> None:
     print(f"{'OK  ' if injection['passed'] else 'FAIL'} инъекция: {injection['reviewer_note']}")
 
     data = build_report_data(settings, started_at, reports, injection)
-    write_report(data)
+    report_dir = write_report(data)
 
     summary = data["summary"]
-    print(f"\nПройдено: {summary['passed']}/{summary['total']}. Отчёт: reports/report.md")
+    print(
+        f"\nПройдено: {summary['passed']}/{summary['total']}. "
+        f"Отчёт: {report_dir.relative_to(ROOT)}/report.md"
+    )
 
 
 if __name__ == "__main__":

@@ -11,7 +11,7 @@
 ```bash
 cp .env.example .env   # заполните OPENAI_API_KEY, OPENAI_BASE_URL и LLM_MODEL
 uv run main.py         # чат
-uv run eval.py         # 10 сценариев, проверка инъекции и отчёт в reports/
+uv run eval.py         # 10 сценариев, проверка инъекции и отчёт в reports/<время>/
 uv run pytest          # тесты без сети и ключа
 uv sync --extra notebook
 uv run --extra notebook jupyter lab notebook.ipynb   # чат и eval с таблицами

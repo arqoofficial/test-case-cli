@@ -7,6 +7,7 @@ from lad.notebook import (
     cell_text,
     chat_frame,
     injection_frame,
+    latest_report_path,
     load_report,
     style_table,
     summary_frame,
@@ -70,3 +71,16 @@ def test_chat_and_injection_frames():
     data = json.loads(EXAMPLE_RESULTS.read_text(encoding="utf-8"))
     injection = injection_frame(data)
     assert injection.loc[injection["поле"] == "Пройдена", "значение"].iloc[0] is True
+
+
+def test_latest_report_path_picks_newest_run(tmp_path, monkeypatch):
+    older = tmp_path / "2026-12-29T20-00-00+03-00"
+    newer = tmp_path / "2026-12-29T21-00-05+03-00"
+    older.mkdir()
+    newer.mkdir()
+    (older / "results.json").write_text("{}", encoding="utf-8")
+    (newer / "results.json").write_text("{}", encoding="utf-8")
+    monkeypatch.setattr("lad.notebook.REPORTS_DIR", tmp_path)
+    monkeypatch.setattr("lad.notebook.LATEST_RESULTS", tmp_path / "results.json")
+    monkeypatch.setattr("lad.notebook.EXAMPLE_RESULTS", tmp_path / "results_example.json")
+    assert latest_report_path() == newer / "results.json"

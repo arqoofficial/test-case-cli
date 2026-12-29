@@ -118,6 +118,9 @@ def load_report(path: Path) -> dict:
 
 
 def latest_report_path() -> Path | None:
+    runs = sorted(REPORTS_DIR.glob("*/results.json"))
+    if runs:
+        return runs[-1]
     if LATEST_RESULTS.exists():
         return LATEST_RESULTS
     if EXAMPLE_RESULTS.exists():
@@ -282,7 +285,7 @@ def turn_record(user: str, result: TurnResult) -> dict:
 
 
 def run_live_eval(settings: Settings, knowledge: KnowledgeBase) -> dict:
-    """Гоняет те же сценарии, что eval.py, пишет reports/ и возвращает данные отчёта."""
+    """Гоняет те же сценарии, что eval.py, пишет reports/<время>/ и возвращает данные отчёта."""
     import eval as evaluation
     from IPython.display import clear_output, display
 
@@ -300,10 +303,13 @@ def run_live_eval(settings: Settings, knowledge: KnowledgeBase) -> dict:
         assistant, judge, knowledge, on_case=on_case
     )
     data = evaluation.build_report_data(settings, started_at, reports, injection)
-    evaluation.write_report(data)
+    report_dir = evaluation.write_report(data)
     clear_output(wait=True)
     show_eval_report(data)
-    show_banner("Отчёт сохранён в <code>reports/report.md</code> и <code>reports/results.json</code>.")
+    rel = report_dir.relative_to(ROOT)
+    show_banner(
+        f"Отчёт сохранён в <code>{rel}/report.md</code> и <code>{rel}/results.json</code>."
+    )
     return data
 
 

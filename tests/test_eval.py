@@ -126,3 +126,31 @@ def test_report_contains_summary_and_escaped_table(service, judge, knowledge):
     assert "**Пройдено: 1/1**" in text
     assert "2 900 \\| рублей<br>в месяц" in text
     assert "Точность sentiment: 0/0" in text
+
+
+def test_write_report_uses_timestamped_folder(tmp_path, monkeypatch):
+    monkeypatch.setattr(evaluation, "REPORTS_DIR", tmp_path)
+    data = {
+        "parameters": {"Дата запуска": "2026-12-29T21:00:05+03:00"},
+        "summary": {
+            "passed": 0,
+            "total": 0,
+            "route_correct": 0,
+            "sentiment_correct": 0,
+            "sentiment_total": 0,
+            "not_completed": [],
+        },
+        "injection": {
+            "question": "?",
+            "fragments": [],
+            "answer": None,
+            "sources": [],
+            "passed": False,
+            "reviewer_note": "",
+        },
+        "cases": [],
+    }
+    report_dir = evaluation.write_report(data)
+    assert report_dir == tmp_path / "2026-12-29T21-00-05+03-00"
+    assert (report_dir / "results.json").is_file()
+    assert (report_dir / "report.md").is_file()

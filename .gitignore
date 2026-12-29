@@ -20,3 +20,6 @@ wheels/
 
 # Jupyter
 .ipynb_checkpoints/
+
+# Eval run reports
+reports/*/
