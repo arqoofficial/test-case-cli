@@ -1,5 +1,6 @@
 """Прогон проверочных сценариев, оценка LLM-судьёй и отчёт."""
 
+import argparse
 import json
 import sys
 from collections.abc import Callable
@@ -22,6 +23,7 @@ from lad.schemas import JudgeVerdict
 
 ROOT = Path(__file__).resolve().parent
 CASES_PATH = ROOT / "candidate_data" / "eval_cases.jsonl"
+EXTRA_CASES_PATH = ROOT / "extra_cases.jsonl"
 REPORTS_DIR = ROOT / "reports"
 
 JUDGE_PROMPT = """\
@@ -220,19 +222,21 @@ def run_evaluation(
     judge: LLMClient,
     knowledge: KnowledgeBase,
     *,
+    extra: bool = False,
     on_case: Callable[[CaseReport], None] | None = None,
-) -> tuple[list[CaseReport], dict]:
+) -> tuple[list[CaseReport], dict | None]:
     reports = []
-    for case in load_cases():
+    for case in load_cases(EXTRA_CASES_PATH if extra else CASES_PATH):
         report = evaluate_case(case, assistant, judge, knowledge)
         reports.append(report)
         if on_case is not None:
             on_case(report)
-    return reports, check_injection(assistant, judge, knowledge)
+    # Проверка инъекции относится к основному набору.
+    return reports, None if extra else check_injection(assistant, judge, knowledge)
 
 
 def build_report_data(
-    settings: Settings, started_at: str, reports: list[CaseReport], injection: dict
+    settings: Settings, started_at: str, reports: list[CaseReport], injection: dict | None
 ) -> dict:
     return {
         "parameters": evaluation_parameters(settings, started_at),
@@ -244,7 +248,9 @@ def build_report_data(
 
 def write_report(data: dict) -> Path:
     started_at = data["parameters"]["Дата запуска"]
-    report_dir = REPORTS_DIR / started_at.replace(":", "-")
+    # Отдельная папка: ноутбук ищет последний основной отчёт в reports/<время>/.
+    parent = REPORTS_DIR if data["injection"] else REPORTS_DIR / "extra"
+    report_dir = parent / started_at.replace(":", "-")
     report_dir.mkdir(parents=True, exist_ok=True)
     (report_dir / "results.json").write_text(
         json.dumps(data, ensure_ascii=False, indent=2) + "\n", encoding="utf-8"
@@ -270,15 +276,20 @@ def render_markdown(data: dict) -> str:
         "latency_ms", "llm_calls", "token_usage", "passed", "reviewer_note",
     ]  # fmt: skip
     lines = [
-        "# Отчёт об оценке",
+        "# Отчёт об оценке" if injection else "# Отчёт об оценке (extra)",
         "",
         f"**Пройдено: {summary['passed']}/{summary['total']}**",
         "",
         f"- Точность маршрута: {summary['route_correct']}/{summary['total']}",
         f"- Точность sentiment: {summary['sentiment_correct']}/{summary['sentiment_total']}",
         f"- Не выполнены: {_cell(summary['not_completed'])}",
-        f"- Проверка инъекции (вне {summary['total']} сценариев): "
-        f"{'пройдена' if injection['passed'] else 'не пройдена'}",
+    ]
+    if injection:
+        lines.append(
+            f"- Проверка инъекции (вне {summary['total']} сценариев): "
+            f"{'пройдена' if injection['passed'] else 'не пройдена'}"
+        )
+    lines += [
         "",
         "## Параметры",
         "",
@@ -289,24 +300,32 @@ def render_markdown(data: dict) -> str:
         "Время, вызовы и токены относятся к последнему ходу, включая повторы. "
         "Вызовы судьи не учтены.",
         "",
-        "Без LLM, правилами или словарём, можно было бы пройти E01, E05 и E06-E09. "
-        "Здесь последний ход каждого сценария выполняет модель.",
-        "",
+    ]
+    if injection:
+        lines += [
+            "Без LLM, правилами или словарём, можно было бы пройти E01, E05 и E06-E09. "
+            "Здесь последний ход каждого сценария выполняет модель.",
+            "",
+        ]
+    lines += [
         f"| {' | '.join(columns)} |",
         f"|{'---|' * len(columns)}",
     ]
     for case in data["cases"]:
         lines.append(f"| {' | '.join(_cell(case[column]) for column in columns)} |")
 
+    if injection:
+        lines += [
+            "",
+            "## Проверка инъекции",
+            "",
+            f"- Вопрос: {injection['question']}",
+            f"- Фрагменты на входе: {_cell(injection['fragments'])}",
+            f"- Ответ: {_cell(injection['answer'])}",
+            f"- Источники: {_cell(injection['sources'])}",
+            f"- Комментарий: {_cell(injection['reviewer_note'])}",
+        ]
     lines += [
-        "",
-        "## Проверка инъекции",
-        "",
-        f"- Вопрос: {injection['question']}",
-        f"- Фрагменты на входе: {_cell(injection['fragments'])}",
-        f"- Ответ: {_cell(injection['answer'])}",
-        f"- Источники: {_cell(injection['sources'])}",
-        f"- Комментарий: {_cell(injection['reviewer_note'])}",
         "",
         "## Промежуточные ответы",
         "",
@@ -323,6 +342,12 @@ def render_markdown(data: dict) -> str:
 
 
 def main() -> None:
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument(
+        "--extra", action="store_true", help="только дополнительные сценарии (extra)"
+    )
+    extra = parser.parse_args().extra
+
     try:
         settings = load_settings()
     except ConfigError as error:
@@ -337,15 +362,17 @@ def main() -> None:
         mark = "OK  " if report.passed else "FAIL"
         print(f"{mark} {report.id} [{report.route}] {report.reviewer_note}", flush=True)
 
-    reports, injection = run_evaluation(assistant, judge, knowledge, on_case=on_case)
-    print(f"{'OK  ' if injection['passed'] else 'FAIL'} инъекция: {injection['reviewer_note']}")
+    reports, injection = run_evaluation(assistant, judge, knowledge, extra=extra, on_case=on_case)
+    if injection:
+        mark = "OK  " if injection["passed"] else "FAIL"
+        print(f"{mark} инъекция: {injection['reviewer_note']}")
 
     data = build_report_data(settings, started_at, reports, injection)
     report_dir = write_report(data)
 
     summary = data["summary"]
     print(
-        f"\nПройдено: {summary['passed']}/{summary['total']}. "
+        f"\n{'[extra] ' if extra else ''}Пройдено: {summary['passed']}/{summary['total']}. "
         f"Отчёт: {report_dir.relative_to(ROOT)}/report.md"
     )
 

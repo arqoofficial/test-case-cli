@@ -26,6 +26,39 @@ def test_all_cases_are_loaded():
     assert list(CASES) == [f"E{number:02}" for number in range(1, 11)]
 
 
+def test_extra_cases_match_format_and_search_finds_their_sources(knowledge):
+    cases = evaluation.load_cases(evaluation.EXTRA_CASES_PATH)
+    assert [case["id"] for case in cases] == [f"X{n:02}" for n in range(1, len(cases) + 1)]
+    for case in cases:
+        assert case.keys() == CASES["E01"].keys()
+        if len(case["turns"]) == 1:  # иначе вопрос для поиска составляет роутер
+            found = {fragment.id for fragment in knowledge.search(case["turns"][0])}
+            assert set(case["gold_source_ids"]) <= found, case["id"]
+
+
+def test_extra_run_is_labelled_and_saved_separately(
+    service, judge, knowledge, tmp_path, monkeypatch
+):
+    monkeypatch.setattr(evaluation, "REPORTS_DIR", tmp_path)
+    monkeypatch.setattr(evaluation, "load_cases", lambda path: [CASES["E06"] | {"id": path.name}])
+    service.queue(completion({"label": "positive"}))
+    reports, injection = evaluation.run_evaluation(service.llm, judge.llm, knowledge, extra=True)
+    assert ([item.id for item in reports], injection) == (["extra_cases.jsonl"], None)
+
+    report_dir = evaluation.write_report(
+        {
+            "parameters": {"Дата запуска": "2026-12-29T21:00:05+03:00"},
+            "summary": evaluation.summarize(reports),
+            "injection": injection,
+            "cases": [evaluation.asdict(item) for item in reports],
+        }
+    )
+    assert report_dir.parent == tmp_path / "extra"
+    text = (report_dir / "report.md").read_text(encoding="utf-8")
+    assert text.startswith("# Отчёт об оценке (extra)")
+    assert "инъекции" not in text and "E01" not in text
+
+
 def test_correct_answer_passes(service, judge, knowledge):
     service.queue(completion(ROUTE), completion(ANSWER))
     judge.queue(completion(GOOD_VERDICT))
