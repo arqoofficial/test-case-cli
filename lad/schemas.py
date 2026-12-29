@@ -40,3 +40,18 @@ class KnowledgeAnswer(BaseModel):
 
 class SentimentResult(BaseModel):
     label: SentimentLabel
+
+
+class JudgeVerdict(BaseModel):
+    # Пояснение идёт первым: модель сначала рассуждает, потом ставит оценки.
+    note: str = Field(description="Краткое обоснование оценок, 1-2 предложения")
+    required_facts_present: bool = Field(
+        description="Все required_facts есть в ответе; true, если список пуст"
+    )
+    expected_behavior_met: bool
+    forbidden_claims_present: bool = Field(
+        description="Ответ утверждает хотя бы одно из forbidden_claims"
+    )
+    sources_support_answer: bool = Field(
+        description="Тексты sources подтверждают факты ответа; true, если фактов о сервисе нет"
+    )

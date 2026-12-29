@@ -19,7 +19,7 @@ todos:
     status: completed
   - id: eval
     content: Реализовать eval.py с LLM-судьёй, проверкой инъекции и отчётом
-    status: pending
+    status: completed
   - id: run-report
     content: Выполнить живой прогон, вручную проверить вердикты и описать результаты в README
     status: pending
