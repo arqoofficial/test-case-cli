@@ -16,7 +16,7 @@ todos:
     status: completed
   - id: tests
     content: Написать тесты без сети и добиться их прохождения
-    status: pending
+    status: completed
   - id: eval
     content: Реализовать eval.py с LLM-судьёй, проверкой инъекции и отчётом
     status: pending
